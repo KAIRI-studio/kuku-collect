@@ -32,10 +32,13 @@
   }else{p.streak=0;p.misses=(p.misses||0)+1;p.needsReview=true;p.due=now}
   p.last=now;s.practice[id]=p;return {points,review,repeat:ok&&s.dailyPractice.correct[id]>1};
  }
- function complete(s,d,g,perfect,now=Date.now()){
+ const factors=Array.from({length:9},(_,i)=>i+1);
+ // Keep the three historical flags so existing saves and backups work in both versions.
+ const clearedRow=(s,d)=>[0,1,2].every(g=>s.clears?.[d+'-'+g]);
+ function complete(s,d,perfect,now=Date.now()){
   init(s,now);let clearBonus=0,starterBonus=0;
   if(perfect){
-   const id=d+'-'+g;if(!s.clears[id]){s.clears[id]=true;clearBonus=30}
+   if(!clearedRow(s,d)){for(let g=0;g<3;g++)s.clears[d+'-'+g]=true;clearBonus=30}
    if(!s.starterBonusClaimed){s.starterBonusClaimed=true;starterBonus=40}
   }
   s.points+=clearBonus+starterBonus;return {clearBonus,starterBonus,total:clearBonus+starterBonus};
@@ -44,9 +47,9 @@
   init(s,now);return Object.entries(s.practice).map(([id,p])=>{const [d,n]=id.split('-').map(Number);return {d,n,...p}}).filter(q=>valid(q)&&(q.needsReview||q.due<=now)).sort((a,b)=>Number(!!b.needsReview)-Number(!!a.needsReview)||(a.due||0)-(b.due||0));
  }
  function next(s,now=Date.now()){
-  const items=due(s,now);if(items.length)return {kind:'review',items:items.slice(0,3),label:items.some(q=>q.needsReview)?'まちがえたもんだいを ふくしゅう':'おぼえているか ふくしゅう'};
-  for(const d of [2,3,4,5,6,7,8,9,1])for(let g=0;g<3;g++)if(!s.clears[d+'-'+g])return {kind:'learn',d,g,label:d+'のだんを おぼえよう'};
-  const part=Math.floor(now/DAY)%27;return {kind:'learn',d:Math.floor(part/3)+1,g:part%3,label:'きょうの おさらい'};
+  const items=due(s,now);if(items.length)return {kind:'review',items:items.slice(0,9),label:items.some(q=>q.needsReview)?'まちがえたもんだいを ふくしゅう':'おぼえているか ふくしゅう'};
+  for(const d of [2,3,4,5,6,7,8,9,1])if(!clearedRow(s,d))return {kind:'learn',d,label:d+'のだんを おぼえよう'};
+  return {kind:'learn',d:Math.floor(now/DAY)%9+1,label:'きょうの おさらい'};
  }
  function mastery(s,d=null,now=Date.now()){
   let started=0,steady=0,review=0;const items=[];
@@ -56,8 +59,8 @@
     if(p.streak>0&&!p.needsReview)started++;if(p.streak>=3&&!p.needsReview)steady++;if(p.needsReview||p.due<=now)review++}
    items.push({d:a,n,stage});
   }
-  const clearedSets=Object.entries(s.clears||{}).filter(([id,on])=>on&&(!d||id.startsWith(d+'-'))).length;
-  return {total:d?9:81,started,steady,review,clearedSets,items};
+  const clearedRows=(d?[d]:factors).filter(row=>clearedRow(s,row)).length;
+  return {total:d?9:81,started,steady,review,clearedRows,items};
  }
  function rarity(roll){const r=Math.min(.999999999,Math.max(0,roll))*100;let sum=0;for(const [code,weight]of Object.entries(RATES)){sum+=weight;if(r<sum)return code}return 'LR'}
  function draw(s,codes,random=Math.random,now=Date.now()){
@@ -81,7 +84,7 @@
   const i=pool[Math.floor(Math.min(.999999999,Math.max(0,roll))*pool.length)];return exchange(s,i,codes,now);
  }
 
- return {DAY,RATES,DUPLICATES,COSTS,dayKey,init,rewardFor,answer,complete,due,next,mastery,rarity,draw,exchange,exchangeRarity};
+ return {factors,clearedRow,DAY,RATES,DUPLICATES,COSTS,dayKey,init,rewardFor,answer,complete,due,next,mastery,rarity,draw,exchange,exchangeRarity};
 });
 
 

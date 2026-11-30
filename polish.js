@@ -16,21 +16,21 @@
  function updateSoundButtons(){document.querySelectorAll('[data-effects-toggle]').forEach(b=>{b.innerHTML=audioIcon;b.classList.toggle('sound-off',!state.settings.effects);b.setAttribute('aria-label','効果音を'+(state.settings.effects?'オフ':'オン')+'にする');b.setAttribute('aria-pressed',String(state.settings.effects));b.title='こうか音 '+(state.settings.effects?'ON':'OFF')})}
  function lockApp(locked){app.inert=locked;app.setAttribute('aria-hidden',String(locked))}
  function medal(perfect){return '<svg viewBox="0 0 120 120" role="img" aria-label="'+(perfect?'よくできたメダル':'がんばったメダル')+'"><path d="m30 65-8 45 22-10 14 13 4-45M65 65l-1 45 17-12 20 5-15-40" fill="'+(perfect?'#a7bf8f':'#b2cad1')+'" stroke="#7c714f" stroke-width="3" stroke-linejoin="round"/><circle cx="60" cy="47" r="36" fill="'+(perfect?'#efd17f':'#e9e1cb')+'" stroke="#9d7c3f" stroke-width="4"/><circle cx="60" cy="47" r="28" fill="#fff3c9" stroke="#d4b362" stroke-width="2"/><path d="m60 25 7 14 16 2-12 12 3 17-14-8-14 8 3-17-12-12 16-2Z" fill="'+(perfect?'#d4a84f':'#a0b69b')+'" stroke="#997b44" stroke-width="2" stroke-linejoin="round"/></svg>'}
- function runTarget(target){target=target||Rules.next(state);if(target.kind==='review')startReview(target.items);else{dan=target.d;group=target.g;show('learn')}}
+ function runTarget(target){target=target||Rules.next(state);if(target.kind==='review')startReview(target.items);else{dan=target.d;show('learn')}}
  window.startRecommended=function(){runTarget(Rules.next(state))};
  window.openRoomPicker=function(){collectionView='owned';collectionRarity='all';show('collection')};
  function renderLearningProgress(){
   const all=Rules.mastery(state);
-  $('totalProgress').textContent='クリア '+all.clearedSets+'/27 ・ 別の日に3回せいかい '+all.steady+'/81';
+  $('totalProgress').textContent='クリア '+all.clearedRows+'/9 だん ・ 別の日に3回せいかい '+all.steady+'/81';
   const buttons=$('danButtons').children;
   for(let i=0;i<buttons.length;i++){
    const d=i+1,m=Rules.mastery(state,d),b=buttons[i];
    b.classList.add('dan-card');b.classList.toggle('dan-steady',m.steady===9);
-   b.setAttribute('aria-label',d+'のだん、別の日に3回せいかい '+m.steady+' / 9、クリア '+m.clearedSets+' / 3');
-   b.innerHTML='<strong>'+d+'<small>のだん</small></strong><span class="dan-dots" aria-hidden="true">'+m.items.map(q=>'<i class="dot-'+q.stage+'"></i>').join('')+'</span><small class="dan-status">'+(m.steady===9?'別の日に3回せいかい！':m.review?'ふくしゅう '+m.review+'もん':m.started?m.started+' / 9':m.clearedSets?'✓ '+m.clearedSets+' / 3':'')+'</small>';
+   b.setAttribute('aria-label',d+'のだん、別の日に3回せいかい '+m.steady+' / 9'+(m.clearedRows?'、クリア':''));
+   b.innerHTML='<strong>'+d+'<small>のだん</small></strong><span class="dan-dots" aria-hidden="true">'+m.items.map(q=>'<i class="dot-'+q.stage+'"></i>').join('')+'</span><small class="dan-status">'+(m.steady===9?'別の日に3回せいかい！':m.review?'ふくしゅう '+m.review+'もん':m.started?m.started+' / 9':m.clearedRows?'✓ クリア':'')+'</small>';
   }
  }
- function shortTarget(target){return target.kind==='review'?target.label:target.label.startsWith('つぎの3つ')?'つぎの3つ':target.d?target.d+'のだん':target.label}
+ function shortTarget(target){return target.kind==='review'?target.label:target.d?target.d+'のだん':target.label}
  function tutorialFirst(){return !state.owned.length&&!state.points&&!state.drawCount&&!Object.keys(state.clears).length&&!Object.keys(state.practice||{}).length}
  function tutorialPending(){return Number.isInteger(state.tutorialCompanion)&&state.owned.includes(state.tutorialCompanion)&&!state.tutorialComplete}
  window.startFirstGacha=function(){show('gacha')};
@@ -67,18 +67,18 @@
   card.innerHTML='<button class="primary" onclick="startRecommended()">'+shortTarget(target)+' ▶</button>';
  }
 
- window.home=function(){base.home();$('totalProgress').textContent='クリアしたところ：'+Object.keys(state.clears).filter(k=>state.clears[k]).length+' / 27 セット';recommendation();if(launchOpen)stopRoomWalk()};
+ window.home=function(){base.home();$('totalProgress').textContent='クリアしたところ：'+Rules.mastery(state).clearedRows+' / 9 だん';recommendation();if(launchOpen)stopRoomWalk()};
  window.show=function(id){clearFragmentNotice();clearTimeout(pointTimer);$('pointGain').hidden=true;if(id!=='quiz'){$('feedback').classList.remove('is-correct','is-incorrect');document.querySelectorAll('#choices button').forEach(b=>b.classList.remove('choice-correct','choice-incorrect'))}base.show(id);if(id==='home')recommendation();if(launchOpen)stopRoomWalk()};
  function renderRecall(){
-  const n=group*3+recallIndex+1,parts=splitPhrase(dan,n);
-  $('recallCounter').textContent=(recallIndex+1)+' / 3 もん';$('recallPrompt').textContent=parts[0]+' ○○';$('recallEquation').textContent=dan+' × '+n+' ＝ □';
-  $('recallReveal').hidden=false;$('recallNext').hidden=true;$('recallNext').textContent=recallIndex<2?'つぎの九九へ ▶':'もういちど この3つ';
+  const n=recallIndex+1,parts=splitPhrase(dan,n);
+  $('recallCounter').textContent=(recallIndex+1)+' / 9 もん';$('recallPrompt').textContent=parts[0]+' ○○';$('recallEquation').textContent=dan+' × '+n+' ＝ □';
+  $('recallReveal').hidden=false;$('recallNext').hidden=true;$('recallNext').textContent=recallIndex<8?'つぎの九九へ ▶':'もういちど このだん';
  }
  window.setLearnMode=function(hiddenAnswer){stopSpeech();recallMode=!!hiddenAnswer;recallIndex=0;renderLearn()};
- window.revealRecall=function(){if(!recallMode||$('recallReveal').hidden)return;const n=group*3+recallIndex+1;$('recallPrompt').textContent=phrase(dan,n);$('recallEquation').textContent=dan+' × '+n+' ＝ '+dan*n;$('recallReveal').hidden=true;$('recallNext').hidden=false};
- window.nextRecall=function(){if(!recallMode||!$('recallReveal').hidden)return;recallIndex=(recallIndex+1)%3;renderRecall()};
+ window.revealRecall=function(){if(!recallMode||$('recallReveal').hidden)return;const n=recallIndex+1;$('recallPrompt').textContent=phrase(dan,n);$('recallEquation').textContent=dan+' × '+n+' ＝ '+dan*n;$('recallReveal').hidden=true;$('recallNext').hidden=false};
+ window.nextRecall=function(){if(!recallMode||!$('recallReveal').hidden)return;recallIndex=(recallIndex+1)%9;renderRecall()};
  window.renderLearn=function(){
-  base.learn();const key=dan+'-'+group;if(key!==recallKey){recallKey=key;recallIndex=0}
+  base.learn();const key=dan;if(key!==recallKey){recallKey=key;recallIndex=0}
   $('learn').classList.toggle('is-recall',recallMode);$('readModeButton').setAttribute('aria-pressed',String(!recallMode));$('recallModeButton').setAttribute('aria-pressed',String(recallMode));
   $('recallCard').hidden=!recallMode;$('lines').hidden=recallMode;
   $('learn').querySelector('.learn-instruction').textContent=recallMode?'声にだしてみよう':'';
@@ -89,10 +89,10 @@
  function prepareQuiz(items,mode){
   stopSpeech();quizMode=mode;questions=items;index=0;correct=0;sessionPoints=0;sessionWrong=[];show('quiz');renderQuestion();
  }
- window.startQuiz=function(){const items=[1,2,3].map(x=>({d:dan,n:group*3+x}));for(let i=items.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[items[i],items[j]]=[items[j],items[i]]}prepareQuiz(items,'normal')};
+ window.startQuiz=function(){const items=Rules.factors.map(n=>({d:dan,n}));for(let i=items.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[items[i],items[j]]=[items[j],items[i]]}prepareQuiz(items,'normal')};
  window.startReview=function(items){
   const source=items&&items.length?items:Rules.due(state),seen=new Set(),list=[];
-  for(const item of source){const id=item.d+'-'+item.n;if(!seen.has(id)){seen.add(id);list.push({d:item.d,n:item.n})}if(list.length===3)break}
+  for(const item of source){const id=item.d+'-'+item.n;if(!seen.has(id)){seen.add(id);list.push({d:item.d,n:item.n})}if(list.length===9)break}
   if(!list.length){runTarget(Rules.next(state));return}prepareQuiz(list,'review');
  };
  window.renderQuestion=function(){
@@ -121,12 +121,12 @@
   else {answered=false;finish()}
  };
  function following(){
-  if(quizMode==='normal'){if(group<2)return {kind:'learn',d:dan,g:group+1,label:'つぎの3つへ'};if(dan<9)return {kind:'learn',d:dan+1,g:0,label:(dan+1)+'のだんへ'}}
-  if(quizMode==='review'&&questions.length){const first=questions[0],g=Math.floor((first.n-1)/3);if(questions.every(q=>q.d===first.d&&Math.floor((q.n-1)/3)===g)&&!state.clears[first.d+'-'+g])return {kind:'learn',d:first.d,g,label:first.d+'のだんを まとめてチャレンジ'}}
+  if(quizMode==='normal'&&dan<9)return {kind:'learn',d:dan+1,label:(dan+1)+'のだんへ'};
+  if(quizMode==='review'&&questions.length){const first=questions[0];if(questions.every(q=>q.d===first.d)&&!Rules.clearedRow(state,first.d))return {kind:'learn',d:first.d,label:first.d+'のだんを まとめてチャレンジ'}}
   return Rules.next(state);
  }
  window.finish=withKukuSave(function(){
-  stopSpeech();const perfect=correct===questions.length,bonus=quizMode==='normal'?Rules.complete(state,dan,group,perfect):{clearBonus:0,starterBonus:0,total:0};save();updatePoints();followTarget=following();
+  stopSpeech();const perfect=correct===questions.length,bonus=quizMode==='normal'?Rules.complete(state,dan,perfect):{clearBonus:0,starterBonus:0,total:0};save();updatePoints();followTarget=following();
   $('rewardEmoji').innerHTML=medal(perfect);$('rewardTitle').textContent=correct+' / '+questions.length+' せいかい！';$('rewardDesc').textContent='＋'+(sessionPoints+bonus.total)+'pt';$('resultDetails').open=false;
   $('resultBreakdown').innerHTML='<div><span>せいかいのポイント</span><b>＋'+sessionPoints+'</b></div>'+(bonus.clearBonus?'<div><span>はじめてクリア！</span><b>＋'+bonus.clearBonus+'</b></div>':'')+(bonus.starterBonus?'<div><span>はじめのぼうけんボーナス！</span><b>＋'+bonus.starterBonus+'</b></div>':'')+'<p>もっているポイント：<strong>'+state.points+' pt</strong></p>';
   const progress=Rules.mastery(state,questions[0].d);$('resultMilestone').textContent=questions[0].d+'のだん：れんしゅう '+progress.started+' / 9 ・ 別の日に3回せいかい '+progress.steady+' / 9';
@@ -215,7 +215,7 @@ const result=Rules.draw(state,rarityCodes);if(!result)return;save();updatePoints
   setTimeout(()=>shutter.classList.remove('closed'),340);setTimeout(()=>{shutter.hidden=true;launchBusy=false;$('home').focus()},620);
  };
  const sound=document.createElement('button');sound.className='sound-toggle';sound.dataset.effectsToggle='';sound.onclick=toggleEffects;document.querySelector('.app>header').append(sound);updateSoundButtons();
- $('quiz').querySelector(':scope >button').onclick=()=>{const q=questions[index];if(q){dan=q.d;group=Math.floor((q.n-1)/3)}show('learn')};
+ $('quiz').querySelector(':scope >button').onclick=()=>{const q=questions[index];if(q){dan=q.d;}show('learn')};
  document.addEventListener('keydown',event=>{if(event.key!=='Escape')return;if(!$('howToOverlay').hidden)closeHowTo();else if(!$('gachaReveal').hidden)closeGachaReveal()});
  document.addEventListener('keydown',event=>{if(event.key!=='Tab')return;const modal=!$('howToOverlay').hidden?$('howToOverlay'):!$('gachaReveal').hidden?$('gachaReveal'):null;if(!modal)return;const buttons=[...modal.querySelectorAll('button:not([disabled]),input:not([disabled]),summary')].filter(b=>b.getClientRects().length);if(!buttons.length)return;const first=buttons[0],last=buttons[buttons.length-1];if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus()}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus()}});
  document.addEventListener('visibilitychange',()=>{if(document.hidden&&audio)audio.suspend().catch(()=>{});else {if(audio&&state.settings.effects)audio.resume().catch(()=>{})}});

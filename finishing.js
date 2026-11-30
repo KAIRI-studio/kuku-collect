@@ -27,9 +27,9 @@ function react(friend){
 function bindFriends(){for(const f of $('roomFriends').querySelectorAll('.room-friend')){f.setAttribute('role','button');f.tabIndex=0;f.setAttribute('aria-label',species[Number(f.dataset.character)]+'と あそぶ');f.onpointerdown=()=>{f.dataset.pointerFocus='true'};f.onclick=()=>react(f);f.onkeydown=e=>{delete f.dataset.pointerFocus;if(e.key==='Enter'||e.key===' '){e.preventDefault();react(f)}}}}
 const live=document.createElement('span');live.id='friendReactionStatus';live.className='sr-only';live.setAttribute('role','status');$('home').append(live);
 const oldHome=window.home;window.home=function(){oldHome();bindFriends()};bindFriends();
-const oldFinish=window.finish;window.finish=function(){
+const oldFinish=window.finish;window.finish=async function(){
  const review=$('quizProgress').textContent.startsWith('ふくしゅう'),oldClears=Object.keys(state.clears).filter(k=>state.clears[k]).length;
- oldFinish();let node=$('learningAchievement');if(!node){node=document.createElement('div');node.id='learningAchievement';$('rewardTitle').before(node)}
+ await oldFinish();let node=$('learningAchievement');if(!node){node=document.createElement('div');node.id='learningAchievement';$('rewardTitle').before(node)}
  const newClear=Object.keys(state.clears).filter(k=>state.clears[k]).length>oldClears;
  node.textContent=newClear?'はじめてクリア！':review&&correct===questions.length?'ふくしゅう できた！':correct===questions.length?'ぜんぶ せいかい！':'つぎに つながる一歩！';
  let dots=$('achievementDots');if(!dots){dots=document.createElement('div');dots.id='achievementDots';$('rewardDesc').before(dots)}

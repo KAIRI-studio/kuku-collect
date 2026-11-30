@@ -35,7 +35,7 @@
 .friend-reaction svg{width:100%;height:100%}
 @keyframes friend-heart{0%{opacity:0;transform:translate(-50%,6px) scale(.5)}25%{opacity:1;transform:translate(-50%,-4px) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-17px)}}
 #learningAchievement{display:inline-block;background:#edf0dc;border:1px solid #bdc69a;color:#657447;border-radius:20px;padding:6px 12px;font-size:13px;font-weight:800;margin:0 auto 5px}
-#achievementDots{display:flex;justify-content:center;gap:10px;margin:7px 0}
+#achievementDots{display:flex;justify-content:center;gap:clamp(3px,1vw,8px);margin:7px 0}
 #achievementDots span{display:grid;place-items:center;width:30px;height:30px;border:1px solid #c9bc9d;border-radius:50%;background:#f2ecde;color:#aa997b}
 #achievementDots span.achieved{background:#dce8c6;color:#5c7542;border-color:#a2b17e;animation:achievement-pop .4s ease-out both}
 #achievementDots span:nth-child(2){animation-delay:.09s}#achievementDots span:nth-child(3){animation-delay:.18s}

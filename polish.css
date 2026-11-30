@@ -263,3 +263,14 @@ button:not(.brand-screen):not(:disabled):active{transform:translateY(2px);filter
 #homeRecommendation .starter-gacha-button{background:#f3d78f;color:#5c3b20;border-color:#b58942}
 #homeRecommendation .starter-practice-button{background:#e4f1fb;color:#254f70;border-color:#769db9}
 #homeRecommendation.tutorial-card button:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+
+/* Keep both actions visible while the nine readings scroll. */
+#gameViewport #learn:not(.is-recall) .learn-sounds { flex: 1 1 auto; min-height: 0; }
+#gameViewport #learn #lines:not([hidden]) {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+}
+#gameViewport #learn #lines[hidden] { display: none; }
