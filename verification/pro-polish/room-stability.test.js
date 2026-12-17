@@ -9,7 +9,7 @@ test('room selection preserves all SVG/image identities and only updates members
   cards.push(card);
  }
  nodes.set('monsters',{querySelectorAll:()=>cards});for(const id of ['clearRoomButton','collectionCount','roomActionStatus'])nodes.set(id,{});
- let saves=0;const sandbox={state,window:null,document:{createElement:()=>({})},$:id=>nodes.get(id),species:Array.from({length:7},(_,i)=>'friend'+i),HOME_LIMIT:5,TEST_ALL_CHARACTERS:false,save(){saves++}};sandbox.window=sandbox;
+ let saves=0;const sandbox={state,window:null,document:{createElement:()=>({})},$:id=>nodes.get(id),species:Array.from({length:7},(_,i)=>'friend'+i),HOME_LIMIT:5,TEST_ALL_CHARACTERS:false,withKukuSave:fn=>fn,save(){saves++}};sandbox.window=sandbox;
  vm.runInNewContext(source.slice(start,end),sandbox);
  const original=cards.map(c=>c.body.svg),snapshot=JSON.stringify({points:state.points,clears:state.clears});
  sandbox.toggleFavorite(5);assert.equal(saves,0);assert.deepEqual(state.favorites,[0,1,2,3,4]);
