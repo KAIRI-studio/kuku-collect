@@ -238,7 +238,7 @@ a.title-guide:focus-visible{outline:2px solid currentColor;outline-offset:2px}
 <style>
  #openCloudSave,#cloudDialog button{font:inherit;font-weight:bold;border:1px solid #786a52;border-radius:8px;background:#fff9e8;color:#403322;padding:6px 12px;cursor:pointer}
  #cloudDialog{box-sizing:border-box;width:min(90vw,380px);max-height:85dvh;overflow:auto;border:2px solid #786a52;border-radius:14px;background:#fffcf3;color:#332c22;padding:18px;text-align:left;font:16px/1.4 system-ui}
- #cloudDialog:not([open]){display:none}#cloudDialog::backdrop{background:#0009}#cloudDialog output,#cloudDialog input{display:block;width:100%;box-sizing:border-box;margin:5px 0 10px;padding:6px;font:16px monospace;overflow-wrap:anywhere;user-select:text}#cloudDialog output{background:#eee9dc}#cloudDialog h2{margin:0}#cloudDialog p{margin:10px 0}
+ #cloudDialog:not([open]){display:none}#cloudDialog::backdrop{background:#0009}#cloudDialog output,#cloudDialog input{display:block;width:100%;box-sizing:border-box;margin:5px 0 10px;padding:6px;font:16px monospace;overflow-wrap:anywhere;user-select:text}#cloudDialog input{font-size:20px;-webkit-text-size-adjust:100%;text-size-adjust:100%;min-width:0}#cloudDialog output{background:#eee9dc}#cloudDialog h2{margin:0}#cloudDialog p{margin:10px 0}
  </style></head><body class="booting"><svg width="0" height="0" aria-hidden="true" style="position:absolute;pointer-events:none"><defs><image id="ui-sheet" width="2172" height="724" href="./assets/companion-1.webp"/><image id="ui-logo" width="1842" height="854" href="./assets/companion-2.webp"/></defs></svg><div id="gameViewport"><main class="app"><header><h1 class="art-logo" aria-label="九九コレクト"><svg viewBox="35 198 1787 453" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><use href="#ui-logo"/></svg></h1><span id="points">⭐ 0</span><span id="pointGain" class="point-gain" hidden aria-hidden="true"></span></header><p class="muted">きいて、おぼえて、なかまとくらそう。</p>
 <section id="home" tabindex="-1"><img class="room-art" src="./assets/companion-3.webp" width="1254" height="1254" alt="窓とサボテン、青いラグのあるおへや"><svg class="window-weather" viewBox="0 0 1254 1254" aria-hidden="true" focusable="false"><defs><clipPath id="windowSkyClip"><path d="M152 319V245C152 173 221 132 304 131V319Z"/><path d="M331 131H374C466 131 509 173 509 245V319H331Z"/></clipPath></defs><g clip-path="url(#windowSkyClip)"><rect x="150" y="129" width="362" height="192" fill="#91c8f9"/><g class="cloud-drift"><path d="M386 255C386 238 405 224 427 226C431 203 448 187 472 187C500 187 520 209 518 235C537 237 551 248 551 262C551 280 530 289 508 285C488 293 459 291 443 279C416 286 386 275 386 255Z" fill="#fffefd"/></g><g class="cloud-drift cloud-drift-small"><path d="M330 205C330 192 343 183 357 184C362 167 378 160 393 166C406 169 414 180 413 193C431 191 442 202 438 214C435 229 413 231 396 225C373 233 330 229 330 205Z" fill="#fffefd"/></g></g></svg><div class="room"><div id="roomFriends"></div></div><p class="small muted center" id="saveStatus"></p></section>
 <section id="gacha" class="hidden"><div class="center"><h2>なかまガチャ</h2></div><div class="gacha-art-stage"><img class="gacha-machine-art" src="./assets/companion-4.webp" alt="青いガチャ本体。カプセルの入ったケースと回すハンドル、取り出し口" width="1280" height="1280"></div><div class="panel center"><p id="gachaBalance" hidden></p><button class="primary" id="drawButton" onclick="drawGacha()">100ptで ひく</button><p class="small muted" id="gachaHint"></p><div id="gachaFragments" class="fragment-balance"></div><details class="gacha-rules"><summary>くわしく</summary><p id="gachaRates">基本のわりあい：N 69.5％ ／ R 25％ ／ SR 5％ ／ LR 0.5％</p><p>同じレアなら、まだいない子を優先するよ。同じ子がでたら「なかまのかけら」に！<br>N＋1こ・R＋3こ・SR＋8こ・LR＋20こ。レアをえらぶと、まだいない子をランダムでむかえられるよ。</p></details></div><div id="fragmentExchangePanel" class="fragment-exchange" hidden><div class="exchange-banner"><img src="./assets/fragment-original.webp" alt=""><div><h3 id="exchangeHeading" tabindex="-1">かけらで むかえる</h3><p>まだいない なかまを1体</p></div></div><div id="rarityExchangeList"></div></div><div id="gachaResult" class="panel center hidden" aria-live="polite"></div></section>
@@ -513,7 +513,56 @@ window.addEventListener('orientationchange', () => stopSpeech());
 <p>コードはいつでもここで見られます。ほかの人には見せないでね。</p>
 <label>前の記録をもどす<input aria-label="前の記録の復元コード" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="復元コード"></label>
 <button type="button" data-restore>コードで復元</button><p role="status">クラウド保存を確認中…</p>
-<button type="button" data-close>とじる</button></dialog><script defer src="./cloud-save.js?v=2" data-game="kuku-collect"></script></body></html>
+<button type="button" data-close>とじる</button></dialog><script defer src="./cloud-save.js?v=2" data-game="kuku-collect"></script><script>
+// Guard text entry on iOS without changing the game's normal zoom policy.
+(function(){
+ const dialog=document.getElementById("cloudDialog");
+ if(!dialog)return;
+ const input=dialog.querySelector('input');
+ const heading=dialog.querySelector('h2');
+ const meta=document.querySelector('meta[name="viewport"]');
+ const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||
+  (navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+ const touch=ios||matchMedia('(pointer:coarse)').matches;
+ let original=null,timer;
+ function prepare(){
+  clearTimeout(timer);
+  if(touch&&heading){
+   input.removeAttribute('autofocus');
+   heading.setAttribute('tabindex','-1');
+   heading.setAttribute('autofocus','');
+  }
+  if(ios&&meta&&!/maximum-scale\s*=\s*1\s*(?:,|$)/i.test(meta.content)){
+   original??=meta.content;
+   meta.content=original+',maximum-scale=1';
+  }
+ }
+ function refit(){
+  if(!dialog.open)window.dispatchEvent(new Event('resize'));
+ }
+ function close(){
+  input.blur();
+  clearTimeout(timer);
+  if(!touch)return;
+  requestAnimationFrame(refit);
+  timer=setTimeout(()=>{
+   if(dialog.open)return;
+   if(original!==null&&meta){
+    meta.content=original;
+    original=null;
+   }
+   refit();
+  },500);
+ }
+ for(const id of ["openCloudSave"]){
+  document.getElementById(id)?.addEventListener('click',prepare,true);
+ }
+ dialog.addEventListener('cancel',()=>input.blur());
+ dialog.addEventListener('close',close);
+ for(const selector of ["[data-close]","[data-restore]"]){
+  dialog.querySelector(selector)?.addEventListener('click',()=>input.blur(),true);
+ }
+})();</script></body></html>
 
 
 
